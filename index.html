@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing Performance Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-sidebar: #0f172a;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: rgba(226, 232, 240, 0.8);
+            --primary: #2563eb;
+            --primary-bg: #eff6ff;
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --danger: #f43f5e;
+            --danger-bg: rgba(244, 63, 94, 0.1);
+            --gray-bg: #f8fafc;
+            --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.03);
+            --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.01), 0 10px 15px -3px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.01em;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Left Sidebar styling */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            color: #94a3b8;
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            flex-shrink: 0;
+            height: 100%;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.03em;
+        }
+
+        .sidebar-logo-icon {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-item.active a {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+        .sidebar-item a:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            font-size: 12px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            min-width: 0;
+            height: 100%;
+        }
+
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            position: relative;
+            max-width: 1340px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Top Header */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-title h1 {
+            font-size: 30px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.03em;
+        }
+
+        .header-title p {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            position: relative;
+        }
+
+        .control-wrapper {
+            position: relative;
+        }
+
+        .control-btn {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 48px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .control-btn:hover {
+            border-color: #cbd5e1;
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.08);
+        }
+
+        .control-btn svg {
+            width: 16px;
+            height: 16px;
+            color: #64748b;
+        }
+
+        .control-btn:hover svg {
+            color: var(--primary);
+        }
+
+        .control-btn .sub-text {
+            display: block;
+            font-size: 10px;
+            color: var(--text-muted);
+            text-align: left;
+            margin-top: 1px;
+            font-weight: 500;
+        }
+
+        /* Interactive Menu Dropdowns */
+        @keyframes dropdownFade {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 56px;
+            right: 0;
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 50;
+            min-width: 250px;
+            padding: 8px;
+            display: none;
+            animation: dropdownFade 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #334155;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f1f5f9;
+            color: var(--primary);
+        }
+
+        .dropdown-item.active {
+            background-color: var(--primary-bg);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Filter Popover Content */
+        .filter-menu {
+            width: 260px;
+            padding: 18px;
+        }
+
+        .filter-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            letter-spacing: 0.05em;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #334155;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .filter-option input {
+            cursor: pointer;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+        }
+
+        /* Toast Alert Notification */
+        .toast-notification {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: #0f172a;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 100;
+        }
+
+        .toast-notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Row Layouts */
+        .dashboard-row-top {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .dashboard-row-mid {
+            display: grid;
+            grid-template-columns: minmax(0, 2.8fr) minmax(0, 4.2fr) minmax(0, 3fr);
+            gap: 20px;
+        }
+
+        .dashboard-row-bottom {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 1300px) {
+            .dashboard-row-mid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .dashboard-row-bottom {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-row-top {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-row-top {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        /* Standard Section Card container */
+        .dashboard-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(37, 99, 235, 0.15);
+        }
+
+        .card-header-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-num {
+            background-color: var(--primary-bg);
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+        }
+
+        /* KPI Card Styles */
+        .kpi-card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            background-color: var(--bg-card);
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(37, 99, 235, 0.15);
+        }
+
+        .kpi-icon-container {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .kpi-card:hover .kpi-icon-container {
+            transform: scale(1.1);
+        }
+
+        .kpi-icon-container svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .kpi-info {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .kpi-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 4px;
+            letter-spacing: -0.03em;
+        }
+
+        .kpi-comparison-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+            border-top: 1px solid #f8fafc;
+            padding-top: 10px;
+            font-weight: 500;
+        }
+
+        /* Trend Badges */
+        .trend-badge {
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .trend-badge.trend-up-red {
+            color: var(--danger);
+            background-color: var(--danger-bg);
+        }
+
+        .trend-badge.trend-up-green {
+            color: var(--success);
+            background-color: var(--success-bg);
+        }
+
+        .trend-badge.trend-down-green {
+            color: var(--success);
+            background-color: var(--success-bg);
+        }
+
+        .trend-badge.trend-down-red {
+            color: var(--danger);
+            background-color: var(--danger-bg);
+        }
+
+        /* Card Table Styling (Horizontal scrolls inside cards) */
+        .table-responsive-card {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        th {
+            color: #475569;
+            font-weight: 700;
+            padding: 14px 16px;
+            border-bottom: 2px solid #f1f5f9;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background-color: #f8fafc;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            color: #334155;
+            vertical-align: middle;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background-color: rgba(248, 250, 252, 0.7);
+        }
+
+        .sub-metrics-row {
+            font-size: 10px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .total-tr td {
+            font-weight: 700;
+            color: var(--text-main);
+            background-color: var(--gray-bg);
+            border-top: 2px solid var(--border);
+            border-bottom: none;
+        }
+
+        /* Logos */
+        .logo-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .logo-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            font-size: 11px;
+            color: white;
+            font-weight: 700;
+        }
+
+        /* Product categories progress bar rows */
+        .product-progress-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+        }
+
+        .product-bar-bg {
+            background-color: #f1f5f9;
+            height: 8px;
+            width: 72px;
+            border-radius: 4px;
+            overflow: hidden;
+            display: inline-block;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .product-bar-fill {
+            background: linear-gradient(90deg, #2563eb 0%, #6366f1 100%);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2);
+        }
+
+        /* Trend Graph Controls styled as Segment controller */
+        .chart-toggle-row {
+            display: inline-flex;
+            background-color: #f1f5f9;
+            padding: 4px;
+            border-radius: 12px;
+            gap: 2px;
+            border: none;
+        }
+
+        .toggle-btn {
+            background-color: transparent;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toggle-btn.active {
+            background-color: white;
+            color: #0f172a;
+            box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Insights List styling */
+        .insights-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .insight-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background-color: var(--bg-card);
+            align-items: center;
+            margin-bottom: 0;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .insight-item:hover {
+            border-color: rgba(37, 99, 235, 0.15);
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.02);
+        }
+
+        .insight-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .insight-item:hover .insight-icon {
+            transform: scale(1.1);
+        }
+
+        .insight-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .insight-text {
+            font-size: 13px;
+            color: #334155;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .insight-text strong {
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        /* Footer styling */
+        .footer-container {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        /* Tab Views styling */
+        .tab-view {
+            display: none;
+            flex-direction: column;
+            gap: 28px;
+            width: 100%;
+        }
+
+        .dashboard-row-overview-main {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .dashboard-row-overview-sub {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .dashboard-row-full {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            width: 100%;
+        }
+
+        .dashboard-row-product-kpis {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            width: 100%;
+        }
+
+        /* Settings Card Styling */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-top: 16px;
+        }
+
+        .settings-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .settings-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .settings-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .settings-input:focus {
+            border-color: var(--primary);
+        }
+
+        .settings-checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px;
+            background-color: var(--gray-bg);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .settings-checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .settings-checkbox-item input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+        }
+
+        .settings-btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            align-self: flex-start;
+        }
+
+        .settings-btn:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 1340px) {
+            .dashboard-row-overview-main,
+            .dashboard-row-overview-sub {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .dashboard-row-product-kpis {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .dashboard-row-top {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+
+<!-- Left App Navigation Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">📊</div>
+        <span>Backdrop Source Analytics</span>
+    </div>
+    <ul class="sidebar-menu">
+        <li class="sidebar-item active" id="side-overview">
+            <a href="#" onclick="navigateTo('overview', this); return false;">
+                <!-- Home/Dashboard Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Overview
+            </a>
+        </li>
+        <li class="sidebar-item" id="side-campaigns">
+            <a href="#" onclick="navigateTo('campaigns', this); return false;">
+                <!-- Compass / Campaign Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                Campaigns
+            </a>
+        </li>
+        <li class="sidebar-item" id="side-products">
+            <a href="#" onclick="navigateTo('products', this); return false;">
+                <!-- Box/Products Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                Products
+            </a>
+        </li>
+        <li class="sidebar-item" id="side-settings">
+            <a href="#" onclick="navigateTo('settings', this); return false;">
+                <!-- Gear/Settings Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Settings
+            </a>
+        </li>
+    </ul>
+    <div class="sidebar-footer">
+        Backdrop Source Admin
+    </div>
+</div>
+
+<!-- Right Dashboard Workspace -->
+<div class="content-area">
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header-container">
+            <div class="header-title">
+                <h1>Marketing Performance Dashboard</h1>
+            </div>
+            <div class="header-controls">
+                <!-- Interactive Date Picker Wrapper -->
+                <div class="control-wrapper">
+                    <button class="control-btn" id="datePickerBtn" onclick="toggleDropdown('dateDropdown')">
+                        <!-- Calendar Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <div>
+                            <strong id="activeDateDisplay">May 1 – May 31, 2025</strong>
+                            <span class="sub-text" id="activeCompareDisplay">vs Apr 1 – Apr 30, 2025</span>
+                        </div>
+                        <span style="font-size:10px; color:#94a3b8;">▼</span>
+                    </button>
+                    <div class="dropdown-menu" id="dateDropdown">
+                        <div class="dropdown-item active" onclick="selectDateRange('May 1 – May 31, 2025', 'vs Apr 1 – Apr 30, 2025', 'may', this)">
+                            <strong>May 2025</strong> (Campaign Period)
+                        </div>
+                        <div class="dropdown-item" onclick="selectDateRange('June 1 – June 30, 2025', 'vs May 1 – May 31, 2025', 'june', this)">
+                            <strong>June 2025</strong> (Post-Launch Period)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Filters Wrapper -->
+                <div class="control-wrapper">
+                    <button class="control-btn" onclick="toggleDropdown('filterDropdown')">
+                        <!-- Filter/Funnel Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                        Filters
+                    </button>
+                    <div class="dropdown-menu filter-menu" id="filterDropdown">
+                        <div class="filter-title">Filter by Platform</div>
+                        <label class="filter-option">
+                            <input type="checkbox" checked onchange="togglePlatformFilter('Google Ads', this)">
+                            Google Ads
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" checked onchange="togglePlatformFilter('Meta', this)">
+                            Meta
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" checked onchange="togglePlatformFilter('LinkedIn', this)">
+                            LinkedIn
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Interactive Export Button -->
+                <button class="control-btn" onclick="exportDataToCSV()">
+                    <!-- Export/Download Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Export
+                </button>
+            </div>
+        </div>
+
+        <!-- Row 1: KPI Cards (Main KPIs displayed for Overview and Campaigns) -->
+        <div class="dashboard-row-top">
+            <!-- Ad Spend -->
+            <div class="kpi-card">
+                <div class="kpi-icon-container" style="background-color: #eff6ff; color: #2563eb;">
+                    <!-- Credit Card Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Ad Spend</span>
+                    <span class="kpi-value" id="kpi-spend">₹2,45,000</span>
+                    <div class="kpi-comparison-row">
+                        <span id="kpi-spend-compare">vs ₹2,05,000</span>
+                        <span class="trend-badge trend-up-red" id="kpi-spend-trend">↗ 19.5%</span>
+                    </div>
+                </div>
+            </div>
+            <!-- ROAS -->
+            <div class="kpi-card">
+                <div class="kpi-icon-container" style="background-color: #f0fdf4; color: #16a34a;">
+                    <!-- Upward Trend Chart Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polygon points="17 6 23 6 23 12"/></svg>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-label">ROAS</span>
+                    <span class="kpi-value" id="kpi-roas">4.20x</span>
+                    <div class="kpi-comparison-row">
+                        <span id="kpi-roas-compare">vs 3.40x</span>
+                        <span class="trend-badge trend-up-green" id="kpi-roas-trend">↗ 23.5%</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Revenue -->
+            <div class="kpi-card">
+                <div class="kpi-icon-container" style="background-color: #faf5ff; color: #7c3aed;">
+                    <!-- Coin/Dollar Circle Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Revenue <span style="font-size:9px; font-weight:normal;">(Conversion Value)</span></span>
+                    <span class="kpi-value" id="kpi-revenue">₹10,29,000</span>
+                    <div class="kpi-comparison-row">
+                        <span id="kpi-revenue-compare">vs ₹6,97,000</span>
+                        <span class="trend-badge trend-up-green" id="kpi-revenue-trend">↗ 47.6%</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Conversion Rate -->
+            <div class="kpi-card">
+                <div class="kpi-icon-container" style="background-color: #fffbeb; color: #d97706;">
+                    <!-- Target Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Conversion Rate</span>
+                    <span class="kpi-value" id="kpi-cvr">3.85%</span>
+                    <div class="kpi-comparison-row">
+                        <span id="kpi-cvr-compare">vs 2.90%</span>
+                        <span class="trend-badge trend-up-green" id="kpi-cvr-trend">↗ 32.8%</span>
+                    </div>
+                </div>
+            </div>
+            <!-- CPL -->
+            <div class="kpi-card">
+                <div class="kpi-icon-container" style="background-color: #fef2f2; color: #dc2626;">
+                    <!-- User Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div class="kpi-info">
+                    <span class="kpi-label">CPL <span style="font-size:9px; font-weight:normal;">(Cost Per Lead)</span></span>
+                    <span class="kpi-value" id="kpi-cpl">₹204</span>
+                    <div class="kpi-comparison-row">
+                        <span id="kpi-cpl-compare">vs ₹268</span>
+                        <span class="trend-badge trend-down-green" id="kpi-cpl-trend">↘ 23.9%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 1: Overview View -->
+        <div id="view-overview" class="tab-view" style="display: flex;">
+            <!-- Row: Channel Contribution + Trend Line Chart -->
+            <div class="dashboard-row-overview-main">
+                <!-- Channel Contribution Card -->
+                <div class="dashboard-card" id="card-platforms">
+                    <div class="card-header-container">
+                        <div class="card-num">2</div>
+                        <div class="card-title">Which Channel / Platform Contributing?</div>
+                    </div>
+                    <div class="table-responsive-card">
+                        <table id="platformTable">
+                            <thead>
+                                <tr>
+                                    <th>Platform</th>
+                                    <th>Spend</th>
+                                    <th>Revenue</th>
+                                    <th>ROAS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr data-platform="Google Ads">
+                                    <td>
+                                        <div class="logo-cell">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250.8 240" width="16" height="16" style="margin-right: 6px; flex-shrink: 0;"><path d="M85.9,28.6c2.4-6.3,5.7-12.1,10.6-16.8c19.6-19.1,52-14.3,65.3,9.7c10,18.2,20.6,36,30.9,54c17.2,29.9,34.6,59.8,51.6,89.8c14.3,25.1-1.2,56.8-29.6,61.1c-17.4,2.6-33.7-5.4-42.7-21c-15.1-26.3-30.3-52.6-45.4-78.8c-0.3-0.6-0.7-1.1-1.1-1.6c-1.6-1.3-2.3-3.2-3.3-4.9c-6.7-11.8-13.6-23.5-20.3-35.2c-4.3-7.6-8.8-15.1-13.1-22.7c-3.9-6.8-5.7-14.2-5.5-22C83.6,36.2,84.1,32.2,85.9,28.6" fill="#4285F4"/><path d="M85.9,28.6c-0.9,3.6-1.7,7.2-1.9,11c-0.3,8.4,1.8,16.2,6,23.5C101,82,112,101,122.9,120c1,1.7,1.8,3.4,2.8,5c-6,10.4-12,20.7-18.1,31.1c-8.4,14.5-16.8,29.1-25.3,43.6c-0.4,0-0.5-0.2-0.6-0.5c-0.1-0.8,0.2-1.5,0.4-2.3c4.1-15,0.7-28.3-9.6-39.7c-6.3-6.9-14.3-10.8-23.5-12.1c-12-1.7-22.6,1.4-32.1,8.9c-1.7,1.3-2.8,3.2-4.8,4.2c-0.4,0-0.6-0.2-0.7-0.5c4.8-8.3,9.5-16.6,14.3-24.9C45.5,98.4,65.3,64,85.2,29.7C85.4,29.3,85.7,29,85.9,28.6" fill="#FBBC05"/><path d="M11.8,158c1.9-1.7,3.7-3.5,5.7-5.1c24.3-19.2,60.8-5.3,66.1,25.1c1.3,7.3,0.6,14.3-1.6,21.3c-0.1,0.6-0.2,1.1-0.4,1.7c-0.9,1.6-1.7,3.3-2.7,4.9c-8.9,14.7-22,22-39.2,20.9C20,225.4,4.5,210.6,1.8,191c-1.3-9.5,0.6-18.4,5.5-26.6c1-1.8,2.2-3.4,3.3-5.2C11.1,158.8,10.9,158,11.8,158" fill="#34A853"/></svg> Google Ads
+                                        </div>
+                                    </td>
+                                    <td class="spend-td">
+                                        ₹1,45,000
+                                        <div class="sub-metrics-row">vs ₹1,10,000 <span class="trend-badge trend-up-red">↗ 31.8%</span></div>
+                                    </td>
+                                    <td class="rev-td">
+                                        ₹6,38,000
+                                        <div class="sub-metrics-row">vs ₹3,85,000 <span class="trend-badge trend-up-green">↗ 65.7%</span></div>
+                                    </td>
+                                    <td class="roas-td">
+                                        4.40x
+                                        <div class="sub-metrics-row">vs 3.50x <span class="trend-badge trend-up-green">↗ 25.7%</span></div>
+                                    </td>
+                                </tr>
+                                <tr data-platform="Meta">
+                                    <td>
+                                        <div class="logo-cell">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="#0064e0" style="margin-right: 6px; flex-shrink: 0;"><path d="M16.9 7.42c-1.12 0-2.22.42-3.12 1.25a7.35 7.35 0 0 0-1.78 2.28 7.35 7.35 0 0 0-1.78-2.28 4.7 4.7 0 0 0-3.12-1.25C4.46 7.42 2.3 9.4 2.3 12c0 2.6 2.16 4.58 4.8 4.58 1.12 0 2.22-.42 3.12-1.25.75-.7 1.35-1.5 1.78-2.28.43.78 1.03 1.58 1.78 2.28a4.7 4.7 0 0 0 3.12 1.25c2.64 0 4.8-1.98 4.8-4.58 0-2.6-2.16-4.58-4.8-4.58zm-9.8 7.33c-1.46 0-2.62-1.07-2.62-2.75 0-1.68 1.16-2.75 2.62-2.75.76 0 1.48.33 2.05.97a7.7 7.7 0 0 1 1.24 1.78 7.7 7.7 0 0 1-1.24 1.78c-.57.64-1.29.97-2.05.97zm9.8 0c-.76 0-1.48-.33-2.05-.97a7.7 7.7 0 0 1-1.24-1.78 7.7 7.7 0 0 1 1.24-1.78c.57-.64 1.29-.97 2.05-.97 1.46 0 2.62 1.07 2.62 2.75 0 1.68-1.16 2.75-2.62 2.75z"/></svg> Meta
+                                        </div>
+                                    </td>
+                                    <td class="spend-td">
+                                        ₹70,000
+                                        <div class="sub-metrics-row">vs ₹60,000 <span class="trend-badge trend-up-red">↗ 16.7%</span></div>
+                                    </td>
+                                    <td class="rev-td">
+                                        ₹2,45,000
+                                        <div class="sub-metrics-row">vs ₹1,73,000 <span class="trend-badge trend-up-green">↗ 41.6%</span></div>
+                                    </td>
+                                    <td class="roas-td">
+                                        3.50x
+                                        <div class="sub-metrics-row">vs 2.88x <span class="trend-badge trend-up-green">↗ 21.5%</span></div>
+                                    </td>
+                                </tr>
+                                <tr data-platform="LinkedIn">
+                                    <td>
+                                        <div class="logo-cell">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="#0A66C2" style="margin-right: 6px; flex-shrink: 0;"><path d="M20 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM8.339 18.337H5.667v-8.59h2.672v8.59zM7.003 8.574a1.548 1.548 0 1 1 0-3.096 1.548 1.548 0 0 1 0 3.096zm11.335 9.763h-2.669V14.16c0-1.002-.018-2.292-1.398-2.292-1.399 0-1.613 1.093-1.613 2.22v4.249h-2.667v-8.59h2.56v1.174h.037c.356-.675 1.227-1.387 2.526-1.387 2.7 0 3.2 1.778 3.2 4.091v4.712z"/></svg> LinkedIn
+                                        </div>
+                                    </td>
+                                    <td class="spend-td">
+                                        ₹30,000
+                                        <div class="sub-metrics-row">vs ₹25,000 <span class="trend-badge trend-up-red">↗ 20.0%</span></div>
+                                    </td>
+                                    <td class="rev-td">
+                                        ₹1,46,000
+                                        <div class="sub-metrics-row">vs ₹89,000 <span class="trend-badge trend-up-green">↗ 64.0%</span></div>
+                                    </td>
+                                    <td class="roas-td">
+                                        4.87x
+                                        <div class="sub-metrics-row">vs 3.56x <span class="trend-badge trend-up-green">↗ 36.8%</span></div>
+                                    </td>
+                                </tr>
+                                <tr class="total-tr">
+                                    <td>Total</td>
+                                    <td id="platform-total-spend">
+                                        ₹2,45,000
+                                        <div class="sub-metrics-row">vs ₹1,95,000 <span class="trend-badge trend-up-red">↗ 25.6%</span></div>
+                                    </td>
+                                    <td id="platform-total-rev">
+                                        ₹10,29,000
+                                        <div class="sub-metrics-row">vs ₹6,47,000 <span class="trend-badge trend-up-green">↗ 58.9%</span></div>
+                                    </td>
+                                    <td id="platform-total-roas">
+                                        4.20x
+                                        <div class="sub-metrics-row">vs 3.32x <span class="trend-badge trend-up-green">↗ 26.5%</span></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Performance Trend Card -->
+                <div class="dashboard-card" id="card-trend">
+                    <div class="card-header-container" style="justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 12px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div class="card-num">3</div>
+                            <div class="card-title">Performance Trend <span style="font-size:11px; font-weight:normal; color:var(--text-muted);">(Current Period vs Previous Period)</span></div>
+                        </div>
+                        <div class="chart-toggle-row">
+                            <button class="toggle-btn active" id="btn-revenue" onclick="updateChartMetric('revenue', this)">Revenue</button>
+                            <button class="toggle-btn" id="btn-spend" onclick="updateChartMetric('spend', this)">Ad Spend</button>
+                            <button class="toggle-btn" id="btn-conversions" onclick="updateChartMetric('conversions', this)">Conversions</button>
+                            <button class="toggle-btn" id="btn-roas" onclick="updateChartMetric('roas', this)">ROAS</button>
+                        </div>
+                    </div>
+                    
+                    <div style="height: 270px; width: 100%; position: relative;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row: Key Insights -->
+            <div class="dashboard-row-full">
+                <!-- Key Insights Card -->
+                <div class="dashboard-card" id="card-insights">
+                    <div class="card-header-container">
+                        <div class="card-num">4</div>
+                        <div class="card-title">Key Insights</div>
+                    </div>
+                    
+                    <div class="insights-list">
+                        <!-- Insight 1 -->
+                        <div class="insight-item">
+                            <div class="insight-icon" style="background-color: #f0fdf4; color: #16a34a;">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </div>
+                            <div class="insight-text" id="insight-1">
+                                Revenue increased by <strong style="color: #16a34a;">58.9%</strong> compared to the previous period.
+                            </div>
+                        </div>
+                        <!-- Insight 2 -->
+                        <div class="insight-item">
+                            <div class="insight-icon" style="background-color: #eff6ff; color: #2563eb;">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+                            </div>
+                            <div class="insight-text" id="insight-2">
+                                Google Ads generated <strong style="color: #2563eb;">62%</strong> of total revenue and has the highest ROAS.
+                            </div>
+                        </div>
+                        <!-- Insight 3 -->
+                        <div class="insight-item">
+                            <div class="insight-icon" style="background-color: #faf5ff; color: #7c3aed;">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            </div>
+                            <div class="insight-text" id="insight-3">
+                                <strong>Fabric Banner Printing</strong> is the top revenue generating product category.
+                            </div>
+                        </div>
+                        <!-- Insight 4 -->
+                        <div class="insight-item">
+                            <div class="insight-icon" style="background-color: #fef2f2; color: #dc2626;">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            </div>
+                            <div class="insight-text" id="insight-4">
+                                Meta has the highest CPL. Optimize targeting to reduce lead acquisition cost.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Campaigns View -->
+        <div id="view-campaigns" class="tab-view" style="display: none;">
+            <div class="dashboard-row-full">
+                <!-- Campaign Performance Card -->
+                <div class="dashboard-card" id="card-campaigns">
+                    <div class="card-header-container">
+                        <div class="card-num">2</div>
+                        <div class="card-title">Campaign Performance</div>
+                    </div>
+                    <div class="table-responsive-card">
+                        <table id="campaignTable">
+                            <thead>
+                                <tr>
+                                    <th>Campaign Name</th>
+                                    <th>Clicks</th>
+                                    <th>Cost</th>
+                                    <th>Conversions</th>
+                                    <th>Conv. Rate</th>
+                                    <th>CPL</th>
+                                    <th>Conversion Value</th>
+                                    <th>ROAS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Search Brand -->
+                                <tr data-platform="Google Ads">
+                                    <td style="font-weight: 700; color: var(--text-main);">Search_Brand</td>
+                                    <td class="camp-clicks">5,432<div class="sub-metrics-row">vs 4,200 <span class="trend-badge trend-up-green">↗ 29.3%</span></div></td>
+                                    <td class="camp-cost">₹58,700<div class="sub-metrics-row">vs ₹44,000 <span class="trend-badge trend-up-red">↗ 33.4%</span></div></td>
+                                    <td class="camp-conv">312<div class="sub-metrics-row">vs 198 <span class="trend-badge trend-up-green">↗ 57.6%</span></div></td>
+                                    <td class="camp-cvr">5.74%<div class="sub-metrics-row">vs 4.71% <span class="trend-badge trend-up-green">↗ 21.9%</span></div></td>
+                                    <td class="camp-cpl">₹188<div class="sub-metrics-row">vs ₹222 <span class="trend-badge trend-down-green">↘ 15.3%</span></div></td>
+                                    <td class="camp-val">₹2,45,000<div class="sub-metrics-row">vs ₹1,65,000 <span class="trend-badge trend-up-green">↗ 48.5%</span></div></td>
+                                    <td class="camp-roas">4.18x<div class="sub-metrics-row">vs 3.75x <span class="trend-badge trend-up-green">↗ 11.5%</span></div></td>
+                                </tr>
+                                <!-- Search NonBrand -->
+                                <tr data-platform="Google Ads">
+                                    <td style="font-weight: 700; color: var(--text-main);">Search_NonBrand</td>
+                                    <td class="camp-clicks">8,765<div class="sub-metrics-row">vs 7,100 <span class="trend-badge trend-up-green">↗ 23.5%</span></div></td>
+                                    <td class="camp-cost">₹85,600<div class="sub-metrics-row">vs ₹67,000 <span class="trend-badge trend-up-red">↗ 27.8%</span></div></td>
+                                    <td class="camp-conv">421<div class="sub-metrics-row">vs 288 <span class="trend-badge trend-up-green">↗ 46.2%</span></div></td>
+                                    <td class="camp-cvr">4.80%<div class="sub-metrics-row">vs 4.05% <span class="trend-badge trend-up-green">↗ 18.5%</span></div></td>
+                                    <td class="camp-cpl">₹203<div class="sub-metrics-row">vs ₹232 <span class="trend-badge trend-down-green">↘ 12.5%</span></div></td>
+                                    <td class="camp-val">₹3,15,000<div class="sub-metrics-row">vs ₹1,95,000 <span class="trend-badge trend-up-green">↗ 61.5%</span></div></td>
+                                    <td class="camp-roas">3.68x<div class="sub-metrics-row">vs 2.85x <span class="trend-badge trend-up-green">↗ 29.1%</span></div></td>
+                                </tr>
+                                <!-- PMax -->
+                                <tr data-platform="Google Ads">
+                                    <td style="font-weight: 700; color: var(--text-main);">Performance Max</td>
+                                    <td class="camp-clicks">7,123<div class="sub-metrics-row">vs 6,010 <span class="trend-badge trend-up-green">↗ 18.5%</span></div></td>
+                                    <td class="camp-cost">₹72,400<div class="sub-metrics-row">vs ₹55,000 <span class="trend-badge trend-up-red">↗ 31.6%</span></div></td>
+                                    <td class="camp-conv">356<div class="sub-metrics-row">vs 214 <span class="trend-badge trend-up-green">↗ 66.4%</span></div></td>
+                                    <td class="camp-cvr">5.00%<div class="sub-metrics-row">vs 3.56% <span class="trend-badge trend-up-green">↗ 40.4%</span></div></td>
+                                    <td class="camp-cpl">₹203<div class="sub-metrics-row">vs ₹263 <span class="trend-badge trend-down-green">↘ 21.0%</span></div></td>
+                                    <td class="camp-val">₹1,82,000<div class="sub-metrics-row">vs ₹1,01,000 <span class="trend-badge trend-up-green">↗ 80.2%</span></div></td>
+                                    <td class="camp-roas">2.51x<div class="sub-metrics-row">vs 1.84x <span class="trend-badge trend-up-green">↗ 36.4%</span></div></td>
+                                </tr>
+                                <!-- Meta Conversions -->
+                                <tr data-platform="Meta">
+                                    <td style="font-weight: 700; color: var(--text-main);">Meta_Conversions</td>
+                                    <td class="camp-clicks">6,543<div class="sub-metrics-row">vs 5,800 <span class="trend-badge trend-up-green">↗ 12.8%</span></div></td>
+                                    <td class="camp-cost">₹70,000<div class="sub-metrics-row">vs ₹62,000 <span class="trend-badge trend-up-red">↗ 12.9%</span></div></td>
+                                    <td class="camp-conv">228<div class="sub-metrics-row">vs 168 <span class="trend-badge trend-up-green">↗ 35.7%</span></div></td>
+                                    <td class="camp-cvr">3.48%<div class="sub-metrics-row">vs 2.90% <span class="trend-badge trend-up-green">↗ 20.0%</span></div></td>
+                                    <td class="camp-cpl">₹307<div class="sub-metrics-row">vs ₹369 <span class="trend-badge trend-down-green">↘ 16.8%</span></div></td>
+                                    <td class="camp-val">₹1,10,000<div class="sub-metrics-row">vs ₹76,000 <span class="trend-badge trend-up-green">↗ 44.7%</span></div></td>
+                                    <td class="camp-roas">1.57x<div class="sub-metrics-row">vs 1.23x <span class="trend-badge trend-up-green">↗ 27.6%</span></div></td>
+                                </tr>
+                                <!-- Total / Average -->
+                                <tr class="total-tr">
+                                    <td>Total / Average</td>
+                                    <td id="camp-total-clicks">29,739<div class="sub-metrics-row">vs 24,410 <span class="trend-badge trend-up-green">↗ 21.8%</span></div></td>
+                                    <td id="camp-total-cost">₹3,16,700<div class="sub-metrics-row">vs ₹2,28,000 <span class="trend-badge trend-up-red">↗ 38.9%</span></div></td>
+                                    <td id="camp-total-conv">1,421<div class="sub-metrics-row">vs 868 <span class="trend-badge trend-up-green">↗ 63.7%</span></div></td>
+                                    <td id="camp-total-cvr">4.78%<div class="sub-metrics-row">vs 3.71% <span class="trend-badge trend-up-green">↗ 28.8%</span></div></td>
+                                    <td id="camp-total-cpl">₹223<div class="sub-metrics-row">vs ₹263 <span class="trend-badge trend-down-green">↘ 15.2%</span></div></td>
+                                    <td id="camp-total-val">₹10,29,000<div class="sub-metrics-row">vs ₹6,37,000 <span class="trend-badge trend-up-green">↗ 61.6%</span></div></td>
+                                    <td id="camp-total-roas">3.25x<div class="sub-metrics-row">vs 2.79x <span class="trend-badge trend-up-green">↗ 16.5%</span></div></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Products View -->
+        <div id="view-products" class="tab-view" style="display: none;">
+            <!-- Product KPIs Row -->
+            <div class="dashboard-row-product-kpis">
+                <!-- Product Spend / Revenue -->
+                <div class="kpi-card">
+                    <div class="kpi-icon-container" style="background-color: #faf5ff; color: #7c3aed;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+                    </div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Total Product Revenue</span>
+                        <span class="kpi-value" id="prod-kpi-revenue">₹10,29,000</span>
+                        <div class="kpi-comparison-row">
+                            <span id="prod-kpi-revenue-compare">vs ₹6,97,000</span>
+                            <span class="trend-badge trend-up-green" id="prod-kpi-revenue-trend">↗ 47.6%</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Top Category -->
+                <div class="kpi-card">
+                    <div class="kpi-icon-container" style="background-color: #f0fdf4; color: #16a34a;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Top Category</span>
+                        <span class="kpi-value" id="prod-kpi-top">Fabric Banners</span>
+                        <div class="kpi-comparison-row">
+                            <span id="prod-kpi-top-compare">32.0% share of total</span>
+                            <span class="trend-badge trend-up-green" id="prod-kpi-top-trend">Top Performer</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Tracked Categories -->
+                <div class="kpi-card">
+                    <div class="kpi-icon-container" style="background-color: #eff6ff; color: #2563eb;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    </div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Tracked Categories</span>
+                        <span class="kpi-value" id="prod-kpi-count">6 Categories</span>
+                        <div class="kpi-comparison-row">
+                            <span>Active Products</span>
+                            <span class="trend-badge trend-up-green" style="background-color:rgba(37,99,235,0.1); color:#2563eb;">Live Tracking</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Width Winning Products Card -->
+            <div class="dashboard-row-full">
+                <div class="dashboard-card" id="card-products">
+                    <div class="card-header-container">
+                        <div class="card-num">2</div>
+                        <div class="card-title">Winning Products (by Revenue)</div>
+                    </div>
+                    <div class="table-responsive-card">
+                        <table id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>Product Category</th>
+                                    <th>Revenue</th>
+                                    <th>vs Previous</th>
+                                    <th>Change</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Fabric Banner -->
+                                <tr>
+                                    <td style="font-weight: 700; color: var(--text-main);">
+                                        <div class="product-progress-row">
+                                            <div class="product-bar-bg"><div class="product-bar-fill" id="prod-bar-0" style="width: 82%;"></div></div>
+                                            <span>Fabric Banner Printing</span>
+                                        </div>
+                                    </td>
+                                    <td style="font-weight: 600;" id="prod-val-0">₹3,29,000</td>
+                                    <td id="prod-comp-0">vs ₹2,50,000</td>
+                                    <td class="trend-badge trend-up-green" id="prod-trend-0" style="font-weight:600;">↗ 31.9%</td>
+                                </tr>
+                                <!-- Indoor/Outdoor Displays -->
+                                <tr>
+                                    <td style="font-weight: 700; color: var(--text-main);">
+                                        <div class="product-progress-row">
+                                            <div class="product-bar-bg"><div class="product-bar-fill" id="prod-bar-1" style="width: 64%;"></div></div>
+                                            <span>Indoor/ Outdoor Event Displays</span>
+                                        </div>
+                                    </td>
+                                    <td style="font-weight: 600;" id="prod-val-1">₹2,57,000</td>
+                                    <td id="prod-comp-1">vs ₹2,06,000</td>
+                                    <td class="trend-badge trend-up-green" id="prod-trend-1" style="font-weight:600;">↗ 25.0%</td>
+                                </tr>
+                                <!-- SEG Displays -->
+                                <tr>
+                                    <td style="font-weight: 700; color: var(--text-main);">
+                                        <div class="product-progress-row">
+                                            <div class="product-bar-bg"><div class="product-bar-fill" id="prod-bar-2" style="width: 46%;"></div></div>
+                                            <span>SEG Displays</span>
+                                        </div>
+                                    </td>
+                                    <td style="font-weight: 600;" id="prod-val-2">₹1,85,000</td>
+                                    <td id="prod-comp-2">vs ₹1,57,000</td>
+                                    <td class="trend-badge trend-up-green" id="prod-trend-2" style="font-weight:600;">↗ 18.0%</td>
+                                </tr>
+                                <!-- Trade Show Booth -->
+                                <tr>
+                                    <td style="font-weight: 700; color: var(--text-main);">
+                                        <div class="product-progress-row">
+                                            <div class="product-bar-bg"><div class="product-bar-fill" id="prod-bar-3" style="width: 38%;"></div></div>
+                                            <span>Trade Show Booth Kits</span>
+                                        </div>
+                                    </td>
+                                    <td style="font-weight: 600;" id="prod-val-3">₹1,54,000</td>
+                                    <td id="prod-comp-3">vs ₹1,34,000</td>
+                                    <td class="trend-badge trend-up-green" id="prod-trend-3" style="font-weight:600;">↗ 15.0%</td>
+                                </tr>
+                                <!-- Photo Booth -->
+                                <tr>
+                                    <td style="font-weight: 700; color: var(--text-main);">
+                                        <div class="product-progress-row">
+                                            <div class="product-bar-bg"><div class="product-bar-fill" id="prod-bar-4" style="width: 16%;"></div></div>
+                                            <span>Photo Booth Enclosures</span>
+                                        </div>
+                                    </td>
+                                    <td style="font-weight: 600;" id="prod-val-4">₹64,000</td>
+                                    <td id="prod-comp-4">vs ₹60,000</td>
+                                    <td class="trend-badge trend-up-green" id="prod-trend-4" style="font-weight:600;">↗ 6.2%</td>
+                                </tr>
+                                <!-- Party Kits -->
+                                <tr>
+                                    <td style="font-weight: 700; color: var(--text-main);">
+                                        <div class="product-progress-row">
+                                            <div class="product-bar-bg"><div class="product-bar-fill" id="prod-bar-5" style="width: 10%; background-color:#ef4444;"></div></div>
+                                            <span>Party Kits & Decor Backdrops</span>
+                                        </div>
+                                    </td>
+                                    <td style="font-weight: 600;" id="prod-val-5">₹40,000</td>
+                                    <td id="prod-comp-5">vs ₹41,500</td>
+                                    <td class="trend-badge trend-up-red" id="prod-trend-5" style="font-weight:600;">↘ 3.8%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Graphic horizontal axis markers -->
+                    <div style="display:flex; justify-content:space-between; margin-top:20px; font-size:9px; color:var(--text-muted); border-top:1px solid #f1f5f9; padding-top:8px;">
+                        <span>₹0</span>
+                        <span>₹1L</span>
+                        <span>₹2L</span>
+                        <span>₹3L</span>
+                        <span>₹4L</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Settings View -->
+        <div id="view-settings" class="tab-view" style="display: none;">
+            <div class="dashboard-card" style="max-width: 600px; margin: 0 auto; width: 100%;">
+                <div class="card-header-container">
+                    <div class="card-num">⚙</div>
+                    <div class="card-title">Dashboard Settings & Integrations</div>
+                </div>
+                <div class="settings-grid">
+                    <div class="settings-group">
+                        <label class="settings-label">Connected Platforms</label>
+                        <div class="settings-checkbox-group">
+                            <label class="settings-checkbox-item">
+                                <input type="checkbox" checked disabled>
+                                Google Ads Integration (Active)
+                            </label>
+                            <label class="settings-checkbox-item">
+                                <input type="checkbox" checked disabled>
+                                Meta Ads Integration (Active)
+                            </label>
+                            <label class="settings-checkbox-item">
+                                <input type="checkbox" checked disabled>
+                                LinkedIn Ads Integration (Active)
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <label class="settings-label" for="setting-currency">Base Currency</label>
+                        <select class="settings-input" id="setting-currency">
+                            <option value="INR" selected>INR (₹) - Indian Rupee</option>
+                            <option value="USD">USD ($) - US Dollar</option>
+                            <option value="EUR">EUR (€) - Euro</option>
+                        </select>
+                    </div>
+                    <div class="settings-group">
+                        <label class="settings-label" for="setting-roas">Target ROAS threshold</label>
+                        <input class="settings-input" type="text" id="setting-roas" value="4.0x">
+                    </div>
+                    <div class="settings-group">
+                        <label class="settings-label" for="setting-refresh">Data Auto-Refresh Rate</label>
+                        <select class="settings-input" id="setting-refresh">
+                            <option value="hourly">Hourly</option>
+                            <option value="daily" selected>Daily</option>
+                            <option value="realtime">Real-time (Streamed)</option>
+                        </select>
+                    </div>
+                    <button class="settings-btn" onclick="saveSettings()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-container">
+            All values are in INR (₹) &nbsp;|&nbsp; Percentage changes are compared to the previous period.
+        </div>
+    </div>
+</div>
+
+<!-- Toast notification popups -->
+<div class="toast-notification" id="toast">
+    <span id="toast-icon">✓</span>
+    <span id="toast-message">Data exported successfully!</span>
+</div>
+
+<script>
+    // Full interactive Datasets for Month Toggling (May vs June)
+    const datasets = {
+        may: {
+            kpis: {
+                spend: '₹2,45,000', spend_compare: 'vs ₹2,05,000', spend_trend: '↗ 19.5%',
+                roas: '4.20x', roas_compare: 'vs 3.40x', roas_trend: '↗ 23.5%',
+                revenue: '₹10,29,000', revenue_compare: 'vs ₹6,97,000', revenue_trend: '↗ 47.6%',
+                cvr: '3.85%', cvr_compare: 'vs 2.90%', cvr_trend: '↗ 32.8%',
+                cpl: '₹204', cpl_compare: 'vs ₹268', cpl_trend: '↘ 23.9%'
+            },
+            platform: {
+                google: { spend: '₹1,45,000', spend_comp: 'vs ₹1,10,000 ↗ 31.8%', rev: '₹6,38,000', rev_comp: 'vs ₹3,85,000 ↗ 65.7%', roas: '4.40x', roas_comp: 'vs 3.50x ↗ 25.7%' },
+                meta: { spend: '₹70,000', spend_comp: 'vs ₹60,000 ↗ 16.7%', rev: '₹2,45,000', rev_comp: 'vs ₹1,73,000 ↗ 41.6%', roas: '3.50x', roas_comp: 'vs 2.88x ↗ 21.5%' },
+                linkedin: { spend: '₹30,000', spend_comp: 'vs ₹25,000 ↗ 20.0%', rev: '₹1,46,000', rev_comp: 'vs ₹89,000 ↗ 64.0%', roas: '4.87x', roas_comp: 'vs 3.56x ↗ 36.8%' },
+                total: { spend: '₹2,45,000', spend_comp: 'vs ₹1,95,000 ↗ 25.6%', rev: '₹10,29,000', rev_comp: 'vs ₹6,47,000 ↗ 58.9%', roas: '4.20x', roas_comp: 'vs 3.32x ↗ 26.5%' }
+            },
+            campaigns: {
+                sb: { clicks: '5,432', clicks_comp: 'vs 4,200 ↗ 29.3%', cost: '₹58,700', cost_comp: 'vs ₹44,000 ↗ 33.4%', conv: '312', conv_comp: 'vs 198 ↗ 57.6%', cvr: '5.74%', cvr_comp: 'vs 4.71% ↗ 21.9%', cpl: '₹188', cpl_comp: 'vs ₹222 ↘ 15.3%', val: '₹2,45,000', val_comp: 'vs ₹1,65,000 ↗ 48.5%', roas: '4.18x', roas_comp: 'vs 3.75x ↗ 11.5%' },
+                snb: { clicks: '8,765', clicks_comp: 'vs 7,100 ↗ 23.5%', cost: '₹85,600', cost_comp: 'vs ₹67,000 ↗ 27.8%', conv: '421', conv_comp: 'vs 288 ↗ 46.2%', cvr: '4.80%', cvr_comp: 'vs 4.05% ↗ 18.5%', cpl: '₹203', cpl_comp: 'vs ₹232 ↘ 12.5%', val: '₹3,15,000', val_comp: 'vs ₹1,95,000 ↗ 61.5%', roas: '3.68x', roas_comp: 'vs 2.85x ↗ 29.1%' },
+                pmax: { clicks: '7,123', clicks_comp: 'vs 6,010 ↗ 18.5%', cost: '₹72,400', cost_comp: 'vs ₹55,000 ↗ 31.6%', conv: '356', conv_comp: 'vs 214 ↗ 66.4%', cvr: '5.00%', cvr_comp: 'vs 3.56% ↗ 40.4%', cpl: '₹203', cpl_comp: 'vs ₹263 ↘ 21.0%', val: '₹1,82,000', val_comp: 'vs ₹1,01,000 ↗ 80.2%', roas: '2.51x', roas_comp: 'vs 1.84x ↗ 36.4%' },
+                mc: { clicks: '6,543', clicks_comp: 'vs 5,800 ↗ 12.8%', cost: '₹70,000', cost_comp: 'vs ₹62,000 ↗ 12.9%', conv: '228', conv_comp: 'vs 168 ↗ 35.7%', cvr: '3.48%', cvr_comp: 'vs 2.90% ↗ 20.0%', cpl: '₹307', cpl_comp: 'vs ₹369 ↘ 16.8%', val: '₹1,10,000', val_comp: 'vs ₹76,000 ↗ 44.7%', roas: '1.57x', roas_comp: 'vs 1.23x ↗ 27.6%' },
+                total: { clicks: '29,739', clicks_comp: 'vs 24,410 ↗ 21.8%', cost: '₹3,16,700', cost_comp: 'vs ₹2,28,000 ↗ 38.9%', conv: '1,421', conv_comp: 'vs 868 ↗ 63.7%', cvr: '4.78%', cvr_comp: 'vs 3.71% ↗ 28.8%', cpl: '₹223', cpl_comp: 'vs ₹263 ↘ 15.2%', val: '₹10,29,000', val_comp: 'vs ₹6,37,000 ↗ 61.6%', roas: '3.25x', roas_comp: 'vs 2.79x ↗ 16.5%' }
+            },
+            products: [
+                { rev: '₹3,29,000', prev: 'vs ₹2,50,000', change: '↗ 31.9%', bar: '82%', isUp: true },
+                { rev: '₹2,57,000', prev: 'vs ₹2,06,000', change: '↗ 25.0%', bar: '64%', isUp: true },
+                { rev: '₹1,85,000', prev: 'vs ₹1,57,000', change: '↗ 18.0%', bar: '46%', isUp: true },
+                { rev: '₹1,54,000', prev: 'vs ₹1,34,000', change: '↗ 15.0%', bar: '38%', isUp: true },
+                { rev: '₹64,000', prev: 'vs ₹60,000', change: '↗ 6.2%', bar: '16%', isUp: true },
+                { rev: '₹40,000', prev: 'vs ₹41,500', change: '↘ 3.8%', bar: '10%', isUp: false }
+            ],
+            insights: [
+                'Revenue increased by <strong style="color: #16a34a;">58.9%</strong> compared to the previous period.',
+                'Google Ads generated <strong style="color: #2563eb;">62%</strong> of total revenue and has the highest ROAS.',
+                '<strong>Fabric Banner Printing</strong> is the top revenue generating product category.',
+                'Meta has the highest CPL. Optimize targeting to reduce lead acquisition cost.'
+            ]
+        },
+        june: {
+            kpis: {
+                spend: '₹2,98,000', spend_compare: 'vs ₹2,45,000', spend_trend: '↗ 21.6%',
+                roas: '4.80x', roas_compare: 'vs 4.20x', roas_trend: '↗ 14.3%',
+                revenue: '₹14,30,000', revenue_compare: 'vs ₹10,29,000', revenue_trend: '↗ 39.0%',
+                cvr: '4.25%', cvr_compare: 'vs 3.85%', cvr_trend: '↗ 10.4%',
+                cpl: '₹178', cpl_compare: 'vs ₹204', cpl_trend: '↘ 12.7%'
+            },
+            platform: {
+                google: { spend: '₹1,65,000', spend_comp: 'vs ₹1,45,000 ↗ 13.8%', rev: '₹8,92,000', rev_comp: 'vs ₹6,38,000 ↗ 39.8%', roas: '5.40x', roas_comp: 'vs 4.40x ↗ 22.7%' },
+                meta: { spend: '₹95,000', spend_comp: 'vs ₹70,000 ↗ 35.7%', rev: '₹3,88,000', rev_comp: 'vs ₹2,45,000 ↗ 58.4%', roas: '4.08x', roas_comp: 'vs 3.50x ↗ 16.6%' },
+                linkedin: { spend: '₹38,000', spend_comp: 'vs ₹30,000 ↗ 26.7%', rev: '₹1,50,000', rev_comp: 'vs ₹1,46,000 ↗ 2.7%', roas: '3.95x', roas_comp: 'vs 4.87x ↘ 18.9%' },
+                total: { spend: '₹2,98,000', spend_comp: 'vs ₹2,45,000 ↗ 21.6%', rev: '₹14,30,000', rev_comp: 'vs ₹10,29,000 ↗ 39.0%', roas: '4.80x', roas_comp: 'vs 4.20x ↗ 14.3%' }
+            },
+            campaigns: {
+                sb: { clicks: '6,215', clicks_comp: 'vs 5,432 ↗ 14.4%', cost: '₹62,000', cost_comp: 'vs ₹58,700 ↗ 5.6%', conv: '388', conv_comp: 'vs 312 ↗ 24.4%', cvr: '6.24%', cvr_comp: 'vs 5.74% ↗ 8.7%', cpl: '₹160', cpl_comp: 'vs ₹188 ↘ 14.9%', val: '₹3,42,000', val_comp: 'vs ₹2,45,000 ↗ 39.6%', roas: '5.52x', roas_comp: 'vs 4.18x ↗ 32.1%' },
+                snb: { clicks: '9,812', clicks_comp: 'vs 8,765 ↗ 11.9%', cost: '₹1,03,000', cost_comp: 'vs ₹85,600 ↗ 20.3%', conv: '502', conv_comp: 'vs 421 ↗ 19.2%', cvr: '5.12%', cvr_comp: 'vs 4.80% ↗ 6.7%', cpl: '₹205', cpl_comp: 'vs ₹203 ↗ 1.0%', val: '₹5,50,000', val_comp: 'vs ₹3,15,000 ↗ 74.6%', roas: '5.34x', roas_comp: 'vs 3.68x ↗ 45.1%' },
+                pmax: { clicks: '8,410', clicks_comp: 'vs 7,123 ↗ 18.1%', cost: '₹84,000', cost_comp: 'vs ₹72,400 ↗ 16.0%', conv: '450', conv_comp: 'vs 356 ↗ 26.4%', cvr: '5.35%', cvr_comp: 'vs 5.00% ↗ 7.0%', cpl: '₹187', cpl_comp: 'vs ₹203 ↘ 7.9%', val: '₹2,68,000', val_comp: 'vs ₹1,82,000 ↗ 47.3%', roas: '3.19x', roas_comp: 'vs 2.51x ↗ 27.1%' },
+                mc: { clicks: '7,430', clicks_comp: 'vs 6,543 ↗ 13.6%', cost: '₹95,000', cost_comp: 'vs ₹70,000 ↗ 35.7%', conv: '302', conv_comp: 'vs 228 ↗ 32.5%', cvr: '4.06%', cvr_comp: 'vs 3.48% ↗ 16.7%', cpl: '₹314', cpl_comp: 'vs ₹307 ↗ 2.3%', val: '₹1,50,000', val_comp: 'vs ₹1,10,000 ↗ 36.4%', roas: '1.58x', roas_comp: 'vs 1.57x ↗ 0.6%' },
+                total: { clicks: '31,867', clicks_comp: 'vs 29,739 ↗ 7.2%', cost: '₹3,44,000', cost_comp: 'vs ₹3,16,700 ↗ 8.6%', conv: '1,642', conv_comp: 'vs 1,421 ↗ 15.6%', cvr: '5.15%', cvr_comp: 'vs 4.78% ↗ 7.7%', cpl: '₹209', cpl_comp: 'vs ₹223 ↘ 6.3%', val: '₹13,10,000', val_comp: 'vs ₹10,29,000 ↗ 27.3%', roas: '3.81x', roas_comp: 'vs 3.25x ↗ 17.2%' }
+            },
+            products: [
+                { rev: '₹4,56,000', prev: 'vs ₹3,29,000', change: '↗ 38.6%', bar: '95%', isUp: true },
+                { rev: '₹3,22,000', prev: 'vs ₹2,57,000', change: '↗ 25.3%', bar: '67%', isUp: true },
+                { rev: '₹2,10,000', prev: 'vs ₹1,85,000', change: '↗ 13.5%', bar: '44%', isUp: true },
+                { rev: '₹1,72,000', prev: 'vs ₹1,54,000', change: '↗ 11.7%', bar: '36%', isUp: true },
+                { rev: '₹95,000', prev: 'vs ₹64,000', change: '↗ 48.4%', bar: '20%', isUp: true },
+                { rev: '₹35,000', prev: 'vs ₹40,000', change: '↘ 12.5%', bar: '8%', isUp: false }
+            ],
+            insights: [
+                'June Net Revenue grew by <strong style="color: #16a34a;">39.0%</strong> MoM, hitting ₹14.3 Lakhs.',
+                'Google Search SNB Campaign achieved an exceptional <strong style="color: #2563eb;">5.34x ROAS</strong> post optimization.',
+                '<strong>Fabric Banner Printing</strong> continues to dominate product revenue categories (32.5% share).',
+                'LinkedIn Ads CPL was reduced to ₹209 after narrowing down target enterprise lists.'
+            ]
+        }
+    };
+
+    // Toggle Dropdowns Display
+    function toggleDropdown(id) {
+        // Hide all other dropdowns first
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+            if (menu.id !== id) menu.classList.remove('show');
+        });
+        document.getElementById(id).classList.toggle('show');
+    }
+
+    // Close menus if clicked outside
+    window.addEventListener('click', function(e) {
+        if (!e.target.closest('.control-wrapper')) {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => menu.classList.remove('show'));
+        }
+    });
+
+    let currentPeriod = 'may'; // Tracks date state
+
+    // Select Date Range & Refresh Data
+    function selectDateRange(dateText, compareText, periodKey, el) {
+        document.getElementById('activeDateDisplay').innerText = dateText;
+        document.getElementById('activeCompareDisplay').innerText = compareText;
+        
+        // Toggle active list highlights
+        document.querySelectorAll('#dateDropdown .dropdown-item').forEach(item => item.classList.remove('active'));
+        el.classList.add('active');
+        
+        // Hide dropdown
+        document.getElementById('dateDropdown').classList.remove('show');
+        
+        currentPeriod = periodKey;
+        loadDataset(periodKey);
+        
+        // Update Chart
+        const activeMetric = document.querySelector('.toggle-btn.active').id.replace('btn-', '');
+        updateChartMetric(activeMetric, document.querySelector('.toggle-btn.active'));
+        
+        showToast('🕒 Date range and comparison period loaded successfully!');
+    }
+
+    // Platform checklist filters
+    let activePlatforms = ['Google Ads', 'Meta', 'LinkedIn'];
+
+    function togglePlatformFilter(platform, checkbox) {
+        if (checkbox.checked) {
+            if (!activePlatforms.includes(platform)) activePlatforms.push(platform);
+        } else {
+            activePlatforms = activePlatforms.filter(p => p !== platform);
+        }
+        
+        applyPlatformFilters();
+        showToast('⚡ Filters applied successfully!');
+    }
+
+    function applyPlatformFilters() {
+        // 1. Hide rows in Channel Table
+        document.querySelectorAll('#platformTable tbody tr').forEach(row => {
+            if (row.classList.contains('total-tr')) return;
+            const pName = row.getAttribute('data-platform');
+            if (activePlatforms.includes(pName)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // 2. Hide rows in Campaign Table
+        document.querySelectorAll('#campaignTable tbody tr').forEach(row => {
+            if (row.classList.contains('total-tr')) return;
+            const pName = row.getAttribute('data-platform');
+            if (activePlatforms.includes(pName)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    // Toast Popups
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-message').innerText = message;
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // Dynamic Data Injector
+    function loadDataset(key) {
+        const data = datasets[key];
+        
+        // Load KPIs
+        document.getElementById('kpi-spend').innerText = data.kpis.spend;
+        document.getElementById('kpi-spend-compare').innerText = data.kpis.spend_compare;
+        document.getElementById('kpi-spend-trend').innerText = data.kpis.spend_trend;
+        
+        document.getElementById('kpi-roas').innerText = data.kpis.roas;
+        document.getElementById('kpi-roas-compare').innerText = data.kpis.roas_compare;
+        document.getElementById('kpi-roas-trend').innerText = data.kpis.roas_trend;
+
+        document.getElementById('kpi-revenue').innerText = data.kpis.revenue;
+        document.getElementById('kpi-revenue-compare').innerText = data.kpis.revenue_compare;
+        document.getElementById('kpi-revenue-trend').innerText = data.kpis.revenue_trend;
+
+        document.getElementById('kpi-cvr').innerText = data.kpis.cvr;
+        document.getElementById('kpi-cvr-compare').innerText = data.kpis.cvr_compare;
+        document.getElementById('kpi-cvr-trend').innerText = data.kpis.cvr_trend;
+
+        document.getElementById('kpi-cpl').innerText = data.kpis.cpl;
+        document.getElementById('kpi-cpl-compare').innerText = data.kpis.cpl_compare;
+        document.getElementById('kpi-cpl-trend').innerText = data.kpis.cpl_trend;
+
+        // Load Platform Table
+        const pTable = document.querySelector('#platformTable tbody');
+        // Google Row
+        pTable.rows[0].cells[1].innerHTML = `${data.platform.google.spend}<div class="sub-metrics-row">${data.platform.google.spend_comp}</div>`;
+        pTable.rows[0].cells[2].innerHTML = `${data.platform.google.rev}<div class="sub-metrics-row">${data.platform.google.rev_comp}</div>`;
+        pTable.rows[0].cells[3].innerHTML = `<div class="product-progress-row"><div class="product-bar-bg"><div class="product-bar-fill" style="width: 90%;"></div></div><span>${data.platform.google.roas}</span></div><div class="sub-metrics-row" style="margin-left: 0;">${data.platform.google.roas_comp}</div>`;
+
+        // Meta Row
+        pTable.rows[1].cells[1].innerHTML = `${data.platform.meta.spend}<div class="sub-metrics-row">${data.platform.meta.spend_comp}</div>`;
+        pTable.rows[1].cells[2].innerHTML = `${data.platform.meta.rev}<div class="sub-metrics-row">${data.platform.meta.rev_comp}</div>`;
+        pTable.rows[1].cells[3].innerHTML = `<div class="product-progress-row"><div class="product-bar-bg"><div class="product-bar-fill" style="width: 71%;"></div></div><span>${data.platform.meta.roas}</span></div><div class="sub-metrics-row" style="margin-left: 0;">${data.platform.meta.roas_comp}</div>`;
+
+        // LinkedIn Row
+        pTable.rows[2].cells[1].innerHTML = `${data.platform.linkedin.spend}<div class="sub-metrics-row">${data.platform.linkedin.spend_comp}</div>`;
+        pTable.rows[2].cells[2].innerHTML = `${data.platform.linkedin.rev}<div class="sub-metrics-row">${data.platform.linkedin.rev_comp}</div>`;
+        pTable.rows[2].cells[3].innerHTML = `<div class="product-progress-row"><div class="product-bar-bg"><div class="product-bar-fill" style="width: 100%;"></div></div><span>${data.platform.linkedin.roas}</span></div><div class="sub-metrics-row" style="margin-left: 0;">${data.platform.linkedin.roas_comp}</div>`;
+
+        // Platform Total Row
+        document.getElementById('platform-total-spend').innerHTML = `${data.platform.total.spend}<div class="sub-metrics-row">${data.platform.total.spend_comp}</div>`;
+        document.getElementById('platform-total-rev').innerHTML = `${data.platform.total.rev}<div class="sub-metrics-row">${data.platform.total.rev_comp}</div>`;
+        document.getElementById('platform-total-roas').innerHTML = `${data.platform.total.roas}<div class="sub-metrics-row">${data.platform.total.roas_comp}</div>`;
+
+        // Load Campaign Performance Table
+        const cTable = document.querySelector('#campaignTable tbody');
+        // Search Brand Row
+        cTable.rows[0].cells[1].innerHTML = `${data.campaigns.sb.clicks}<div class="sub-metrics-row">${data.campaigns.sb.clicks_comp}</div>`;
+        cTable.rows[0].cells[2].innerHTML = `${data.campaigns.sb.cost}<div class="sub-metrics-row">${data.campaigns.sb.cost_comp}</div>`;
+        cTable.rows[0].cells[3].innerHTML = `${data.campaigns.sb.conv}<div class="sub-metrics-row">${data.campaigns.sb.conv_comp}</div>`;
+        cTable.rows[0].cells[4].innerHTML = `${data.campaigns.sb.cvr}<div class="sub-metrics-row">${data.campaigns.sb.cvr_comp}</div>`;
+        cTable.rows[0].cells[5].innerHTML = `${data.campaigns.sb.cpl}<div class="sub-metrics-row">${data.campaigns.sb.cpl_comp}</div>`;
+        cTable.rows[0].cells[6].innerHTML = `${data.campaigns.sb.val}<div class="sub-metrics-row">${data.campaigns.sb.val_comp}</div>`;
+        cTable.rows[0].cells[7].innerHTML = `${data.campaigns.sb.roas}<div class="sub-metrics-row">${data.campaigns.sb.roas_comp}</div>`;
+
+        // Search NonBrand Row
+        cTable.rows[1].cells[1].innerHTML = `${data.campaigns.snb.clicks}<div class="sub-metrics-row">${data.campaigns.snb.clicks_comp}</div>`;
+        cTable.rows[1].cells[2].innerHTML = `${data.campaigns.snb.cost}<div class="sub-metrics-row">${data.campaigns.snb.cost_comp}</div>`;
+        cTable.rows[1].cells[3].innerHTML = `${data.campaigns.snb.conv}<div class="sub-metrics-row">${data.campaigns.snb.conv_comp}</div>`;
+        cTable.rows[1].cells[4].innerHTML = `${data.campaigns.snb.cvr}<div class="sub-metrics-row">${data.campaigns.snb.cvr_comp}</div>`;
+        cTable.rows[1].cells[5].innerHTML = `${data.campaigns.snb.cpl}<div class="sub-metrics-row">${data.campaigns.snb.cpl_comp}</div>`;
+        cTable.rows[1].cells[6].innerHTML = `${data.campaigns.snb.val}<div class="sub-metrics-row">${data.campaigns.snb.val_comp}</div>`;
+        cTable.rows[1].cells[7].innerHTML = `${data.campaigns.snb.roas}<div class="sub-metrics-row">${data.campaigns.snb.roas_comp}</div>`;
+
+        // PMax Row
+        cTable.rows[2].cells[1].innerHTML = `${data.campaigns.pmax.clicks}<div class="sub-metrics-row">${data.campaigns.pmax.clicks_comp}</div>`;
+        cTable.rows[2].cells[2].innerHTML = `${data.campaigns.pmax.cost}<div class="sub-metrics-row">${data.campaigns.pmax.cost_comp}</div>`;
+        cTable.rows[2].cells[3].innerHTML = `${data.campaigns.pmax.conv}<div class="sub-metrics-row">${data.campaigns.pmax.conv_comp}</div>`;
+        cTable.rows[2].cells[4].innerHTML = `${data.campaigns.pmax.cvr}<div class="sub-metrics-row">${data.campaigns.pmax.cvr_comp}</div>`;
+        cTable.rows[2].cells[5].innerHTML = `${data.campaigns.pmax.cpl}<div class="sub-metrics-row">${data.campaigns.pmax.cpl_comp}</div>`;
+        cTable.rows[2].cells[6].innerHTML = `${data.campaigns.pmax.val}<div class="sub-metrics-row">${data.campaigns.pmax.val_comp}</div>`;
+        cTable.rows[2].cells[7].innerHTML = `${data.campaigns.pmax.roas}<div class="sub-metrics-row">${data.campaigns.pmax.roas_comp}</div>`;
+
+        // Meta Row
+        cTable.rows[3].cells[1].innerHTML = `${data.campaigns.mc.clicks}<div class="sub-metrics-row">${data.campaigns.mc.clicks_comp}</div>`;
+        cTable.rows[3].cells[2].innerHTML = `${data.campaigns.mc.cost}<div class="sub-metrics-row">${data.campaigns.mc.cost_comp}</div>`;
+        cTable.rows[3].cells[3].innerHTML = `${data.campaigns.mc.conv}<div class="sub-metrics-row">${data.campaigns.mc.conv_comp}</div>`;
+        cTable.rows[3].cells[4].innerHTML = `${data.campaigns.mc.cvr}<div class="sub-metrics-row">${data.campaigns.mc.cvr_comp}</div>`;
+        cTable.rows[3].cells[5].innerHTML = `${data.campaigns.mc.cpl}<div class="sub-metrics-row">${data.campaigns.mc.cpl_comp}</div>`;
+        cTable.rows[3].cells[6].innerHTML = `${data.campaigns.mc.val}<div class="sub-metrics-row">${data.campaigns.mc.val_comp}</div>`;
+        cTable.rows[3].cells[7].innerHTML = `${data.campaigns.mc.roas}<div class="sub-metrics-row">${data.campaigns.mc.roas_comp}</div>`;
+
+        // Campaign Total Row
+        document.getElementById('camp-total-clicks').innerHTML = `${data.campaigns.total.clicks}<div class="sub-metrics-row">${data.campaigns.total.clicks_comp}</div>`;
+        document.getElementById('camp-total-cost').innerHTML = `${data.campaigns.total.cost}<div class="sub-metrics-row">${data.campaigns.total.cost_comp}</div>`;
+        document.getElementById('camp-total-conv').innerHTML = `${data.campaigns.total.conv}<div class="sub-metrics-row">${data.campaigns.total.conv_comp}</div>`;
+        document.getElementById('camp-total-cvr').innerHTML = `${data.campaigns.total.cvr}<div class="sub-metrics-row">${data.campaigns.total.cvr_comp}</div>`;
+        document.getElementById('camp-total-cpl').innerHTML = `${data.campaigns.total.cpl}<div class="sub-metrics-row">${data.campaigns.total.cpl_comp}</div>`;
+        document.getElementById('camp-total-val').innerHTML = `${data.campaigns.total.val}<div class="sub-metrics-row">${data.campaigns.total.val_comp}</div>`;
+        document.getElementById('camp-total-roas').innerHTML = `${data.campaigns.total.roas}<div class="sub-metrics-row">${data.campaigns.total.roas_comp}</div>`;
+
+        // Load Products Table
+        for (let i = 0; i < 6; i++) {
+            document.getElementById(`prod-val-${i}`).innerText = data.products[i].rev;
+            document.getElementById(`prod-comp-${i}`).innerText = data.products[i].prev;
+            const trendEl = document.getElementById(`prod-trend-${i}`);
+            trendEl.innerText = data.products[i].change;
+            trendEl.className = data.products[i].isUp ? 'trend-badge trend-up-green' : 'trend-badge trend-up-red';
+            
+            const barFill = document.getElementById(`prod-bar-${i}`);
+            barFill.style.width = data.products[i].bar;
+            barFill.style.backgroundColor = data.products[i].isUp ? '#3b82f6' : '#ef4444';
+        }
+
+        // Load Insights
+        for (let j = 0; j < 4; j++) {
+            document.getElementById(`insight-${j+1}`).innerHTML = data.insights[j];
+        }
+
+        // Load Custom Product KPIs
+        document.getElementById('prod-kpi-revenue').innerText = data.kpis.revenue;
+        document.getElementById('prod-kpi-revenue-compare').innerText = data.kpis.revenue_compare;
+        document.getElementById('prod-kpi-revenue-trend').innerText = data.kpis.revenue_trend;
+        if (key === 'may') {
+            document.getElementById('prod-kpi-top').innerText = 'Fabric Banners';
+            document.getElementById('prod-kpi-top-compare').innerText = '32.0% share of total';
+        } else {
+            document.getElementById('prod-kpi-top').innerText = 'Fabric Banners';
+            document.getElementById('prod-kpi-top-compare').innerText = '31.9% share of total';
+        }
+
+        // Apply filters in case options were toggled
+        applyPlatformFilters();
+    }
+
+    // Export Data CSV Downloader
+    function exportDataToCSV() {
+        const rows = [
+            ['Campaign Name', 'Clicks', 'Cost', 'Conversions', 'Conversion Rate', 'CPL', 'Conversion Value', 'ROAS']
+        ];
+        
+        // Extract values from Campaign Table
+        const cTable = document.getElementById('campaignTable');
+        for (let i = 1; i < cTable.rows.length; i++) {
+            const tr = cTable.rows[i];
+            if (tr.style.display === 'none') continue; // Skip filtered rows
+            
+            const rowData = [];
+            for (let j = 0; j < tr.cells.length; j++) {
+                // Remove formatting commas, currency symbols, and vs comparisons
+                let text = tr.cells[j].innerText.split('\n')[0];
+                text = text.replace(/₹|,|x|%/g, '');
+                rowData.push(text);
+            }
+            rows.push(rowData);
+        }
+
+        // Generate CSV file content
+        let csvContent = "data:text/csv;charset=utf-8,";
+        rows.forEach(function(rowArray) {
+            let row = rowArray.join(",");
+            csvContent += row + "\r\n";
+        });
+
+        // Trigger file download
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `campaign_performance_report_${currentPeriod}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast('📥 Campaign data exported successfully as CSV!');
+    }
+
+    // Chart metric toggles data structures
+    const chartData = {
+        may: {
+            revenue: {
+                current: [65000, 72000, 68000, 78000, 74000, 92000, 85000, 110000, 95000, 125000, 118000, 138000, 128000],
+                previous: [50000, 58000, 55000, 62000, 59000, 72000, 68000, 84000, 78000, 95000, 88000, 102000, 92000]
+            },
+            spend: {
+                current: [15000, 18000, 16000, 19000, 18000, 22000, 20000, 24000, 22000, 26000, 24000, 28000, 26000],
+                previous: [12000, 14000, 13000, 15000, 14000, 17000, 16000, 19000, 18000, 21000, 20000, 23000, 22000]
+            },
+            conversions: {
+                current: [85, 95, 90, 108, 102, 128, 118, 148, 132, 168, 152, 182, 170],
+                previous: [60, 68, 64, 75, 70, 88, 82, 102, 95, 118, 108, 128, 118]
+            },
+            roas: {
+                current: [4.1, 4.2, 4.15, 4.3, 4.25, 4.4, 4.35, 4.5, 4.4, 4.6, 4.5, 4.7, 4.6],
+                previous: [3.2, 3.3, 3.25, 3.4, 3.35, 3.5, 3.45, 3.6, 3.5, 3.7, 3.6, 3.8, 3.7]
+            }
+        },
+        june: {
+            revenue: {
+                current: [95000, 105000, 102000, 118000, 112000, 132000, 128000, 148000, 138000, 158000, 142000, 162000, 150000],
+                previous: [65000, 72000, 68000, 78000, 74000, 92000, 85000, 110000, 95000, 125000, 118000, 138000, 128000]
+            },
+            spend: {
+                current: [20000, 22000, 21000, 24000, 23000, 26000, 24000, 28000, 26000, 30000, 28000, 32000, 30000],
+                previous: [15000, 18000, 16000, 19000, 18000, 22000, 20000, 24000, 22000, 26000, 24000, 28000, 26000]
+            },
+            conversions: {
+                current: [118, 128, 124, 142, 138, 158, 150, 178, 162, 198, 172, 208, 190],
+                previous: [85, 95, 90, 108, 102, 128, 118, 148, 132, 168, 152, 182, 170]
+            },
+            roas: {
+                current: [4.7, 4.8, 4.85, 4.9, 4.85, 5.0, 5.3, 5.2, 5.3, 5.2, 5.0, 5.0, 5.0],
+                previous: [4.1, 4.2, 4.15, 4.3, 4.25, 4.4, 4.35, 4.5, 4.4, 4.6, 4.5, 4.7, 4.6]
+            }
+        }
+    };
+
+    const labelFormats = {
+        revenue: function(val) {
+            if (val >= 100000) return '₹' + (val/100000).toFixed(1) + 'L';
+            if (val >= 1000) return '₹' + (val/1000) + 'K';
+            return '₹' + val;
+        },
+        spend: function(val) {
+            if (val >= 100000) return '₹' + (val/100000).toFixed(1) + 'L';
+            if (val >= 1000) return '₹' + (val/1000) + 'K';
+            return '₹' + val;
+        },
+        conversions: function(val) { return val; },
+        roas: function(val) { return val + 'x'; }
+    };
+
+    const labels = ['May 1', 'May 3', 'May 6', 'May 9', 'May 11', 'May 14', 'May 16', 'May 19', 'May 21', 'May 24', 'May 26', 'May 29', 'May 31'];
+
+    const ctxTrend = document.getElementById('trendChart').getContext('2d');
+    let trendChart = new Chart(ctxTrend, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Current Period',
+                    data: chartData.may.revenue.current,
+                    borderColor: '#2563eb',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#2563eb',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 1.5,
+                    pointRadius: 4.5,
+                    tension: 0.35,
+                    fill: false
+                },
+                {
+                    label: 'Previous Period',
+                    data: chartData.may.revenue.previous,
+                    borderColor: '#cbd5e1',
+                    borderWidth: 1.5,
+                    pointBackgroundColor: '#94a3b8',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 1,
+                    pointRadius: 3.5,
+                    tension: 0.35,
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    align: 'start',
+                    labels: {
+                        color: '#64748b',
+                        boxWidth: 16,
+                        boxHeight: 4,
+                        font: { size: 11, weight: '500' }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#94a3b8',
+                        font: { size: 10 },
+                        maxTicksLimit: 7
+                    }
+                },
+                y: {
+                    grid: { color: '#f1f5f9' },
+                    ticks: {
+                        color: '#94a3b8',
+                        font: { size: 10 },
+                        callback: function(value) {
+                            return labelFormats.revenue(value);
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    function updateChartMetric(metric, element) {
+        // Toggle button active styling
+        document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+
+        // Fetch datasets for current period
+        const activeData = chartData[currentPeriod][metric];
+
+        // Update datasets
+        trendChart.data.datasets[0].data = activeData.current;
+        trendChart.data.datasets[1].data = activeData.previous;
+
+        // Update formats
+        trendChart.options.scales.y.ticks.callback = function(value) {
+            return labelFormats[metric](value);
+        };
+
+        trendChart.update();
+    }
+
+    // Toggle Active tab views and display correct content card formats
+    function navigateTo(tab, element) {
+        // 1. Highlight active menu item in the sidebar
+        document.querySelectorAll('.sidebar-menu .sidebar-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        if (element) {
+            element.closest('.sidebar-item').classList.add('active');
+        } else {
+            const sideItem = document.getElementById('side-' + tab);
+            if (sideItem) sideItem.classList.add('active');
+        }
+
+        // 2. Hide all tab views
+        document.querySelectorAll('.tab-view').forEach(view => {
+            view.style.display = 'none';
+        });
+
+        // 3. Show the selected tab view
+        const activeView = document.getElementById('view-' + tab);
+        if (activeView) {
+            activeView.style.display = 'flex';
+            activeView.style.flexDirection = 'column';
+            activeView.style.gap = '28px';
+        }
+
+        // 4. Cache navigation controls
+        const datePicker = document.getElementById('datePickerBtn').closest('.control-wrapper');
+        const filterControls = document.querySelector('.control-btn[onclick*="filterDropdown"]').closest('.control-wrapper');
+        const exportBtn = document.querySelector('.control-btn[onclick*="exportDataToCSV"]');
+        const kpiRow = document.querySelector('.dashboard-row-top');
+
+        // 5. Apply context-aware visibility rules
+        if (tab === 'settings') {
+            kpiRow.style.display = 'none';
+            datePicker.style.display = 'none';
+            filterControls.style.display = 'none';
+            exportBtn.style.display = 'none';
+        } else if (tab === 'products') {
+            kpiRow.style.display = 'none';
+            datePicker.style.display = '';
+            filterControls.style.display = 'none';
+            exportBtn.style.display = 'none';
+        } else if (tab === 'campaigns') {
+            kpiRow.style.display = 'grid';
+            datePicker.style.display = '';
+            filterControls.style.display = '';
+            exportBtn.style.display = '';
+        } else { // overview
+            kpiRow.style.display = 'grid';
+            datePicker.style.display = '';
+            filterControls.style.display = '';
+            exportBtn.style.display = '';
+            
+            // Trigger chart resize to adapt to visual visibility transitions
+            if (typeof trendChart !== 'undefined' && trendChart) {
+                trendChart.resize();
+            }
+        }
+    }
+
+    // Save settings form changes
+    function saveSettings() {
+        showToast('⚙️ Settings saved successfully!');
+    }
+
+    // Initialize dashboard on page load
+    window.addEventListener('DOMContentLoaded', () => {
+        navigateTo('overview', null);
+    });
+</script>
+</div>
+</body>
+</html>
